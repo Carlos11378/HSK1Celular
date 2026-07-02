@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7A0019">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>HSK 1 — Celular</title>
+<style>
+/* ============================================================
+   HSK 1 — APP CELULAR (Layout Lateral)
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --red: #C8102E;
+  --red-dark: #7A0019;
+  --gold: #D4A017;
+  --gold-light: #F5CC5A;
+  --ink: #0D0D1A;
+  --panel-bg: rgba(13, 13, 30, 0.97);
+  --white: #FFFFFF;
+  --header-h: 50px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--ink);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+/* HEADER */
+#header {
+  background: linear-gradient(135deg, var(--red-dark), var(--red));
+  height: var(--header-h);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  z-index: 100;
+  border-bottom: 2px solid var(--gold);
+}
+
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.hdr-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.hdr-title h1 {
+  font-size: 14px;
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+
+.hdr-title p {
+  font-size: 9px;
+  color: rgba(255,255,255,0.5);
+}
+
+.hdr-right {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.mode-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: white;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.mode-btn:active,
+.mode-btn.active {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* BARRA DE LIÇÕES */
+#lesson-bar {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 6px 10px;
+  background: rgba(8,8,20,0.95);
+  border-bottom: 1px solid rgba(212,160,23,0.08);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+#lesson-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.lm-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(212,160,23,0.15);
+  color: rgba(255,255,255,0.5);
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+  min-height: 34px;
+}
+
+.lm-btn:active {
+  transform: scale(0.95);
+}
+
+.lm-btn.active {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+
+/* MAIN — LAYOUT LATERAL */
+#main {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+}
+
+/* CANVAS ZONE (esquerda) */
+#canvas-zone {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+}
+
+#bg-c {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#progress {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(8px);
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: var(--gold-light);
+  z-index: 20;
+  border: 1px solid rgba(212,160,23,0.15);
+}
+
+/* CARTÃO */
+#card-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  z-index: 10;
+  perspective: 1000px;
+  width: min(280px, 85vw);
+}
+
+.flashcard {
+  width: 100%;
+  height: 180px;
+  position: relative;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.flashcard.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.card-front {
+  background: linear-gradient(145deg, #0F0F2E, #1A1A4A);
+  border: 2px solid var(--gold);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+}
+
+.card-back {
+  background: linear-gradient(145deg, var(--red-dark), #4A0010);
+  border: 2px solid var(--gold-light);
+  transform: rotateY(180deg);
+}
+
+.c-tag {
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  font-size: 9px;
+  color: rgba(212,160,23,0.5);
+  font-weight: 700;
+}
+
+.c-char {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 56px;
+  color: var(--gold-light);
+  text-shadow: 0 0 30px rgba(212,160,23,0.3);
+  line-height: 1;
+}
+
+.c-char.l2 { font-size: 44px; }
+.c-char.l3 { font-size: 34px; }
+.c-char.l4 { font-size: 28px; }
+.c-char.l5 { font-size: 22px; }
+
+.c-py {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  margin-top: 4px;
+}
+
+.c-hint {
+  font-size: 8px;
+  color: rgba(255,255,255,0.12);
+  position: absolute;
+  bottom: 8px;
+}
+
+.c-meaning {
+  font-size: 18px;
+  color: var(--white);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.c-py-back {
+  font-size: 12px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 6px;
+}
+
+/* BOTÃO DE ÁUDIO */
+.audio-btn {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: rgba(212,160,23,0.2);
+  border: 2px solid rgba(212,160,23,0.3);
+  color: var(--gold-light);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  z-index: 5;
+  touch-action: manipulation;
+}
+
+.audio-btn:active {
+  background: var(--gold);
+  color: var(--ink);
+  transform: scale(0.9);
+}
+
+.audio-btn.playing {
+  animation: pulse 0.5s ease-in-out 3;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); background: var(--gold); color: var(--ink); }
+}
+
+#counter {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+  background: rgba(0,0,0,0.3);
+  padding: 3px 14px;
+  border-radius: 12px;
+  backdrop-filter: blur(4px);
+}
+
+#card-nav {
+  position: absolute;
+  bottom: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 20px;
+  z-index: 15;
+}
+
+.nav-btn {
+  background: rgba(212,160,23,0.1);
+  border: 1px solid rgba(212,160,23,0.2);
+  color: var(--gold-light);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  touch-action: manipulation;
+}
+
+.nav-btn:active {
+  background: var(--gold);
+  color: var(--ink);
+  transform: scale(0.9);
+}
+
+/* QUIZ */
+#quiz-zone {
+  display: none;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  z-index: 15;
+  padding: 16px;
+}
+
+#quiz-zone.visible {
+  display: flex;
+}
+
+#qscore {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 700;
+}
+
+#qchar {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 48px;
+  color: var(--gold-light);
+  text-shadow: 0 0 30px rgba(212,160,23,0.3);
+}
+
+#qpy {
+  font-size: 12px;
+  color: rgba(255,255,255,0.3);
+}
+
+#qopts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: min(280px, 90vw);
+}
+
+.q-option {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px;
+  padding: 10px 6px;
+  cursor: pointer;
+  font-size: 12px;
+  color: rgba(255,255,255,0.85);
+  text-align: center;
+  transition: all 0.15s;
+  font-family: inherit;
+  min-height: 46px;
+  touch-action: manipulation;
+}
+
+.q-option:active {
+  background: rgba(212,160,23,0.12);
+  border-color: var(--gold);
+}
+
+.q-option.correct {
+  background: rgba(34,197,94,0.2);
+  border-color: #22C55E;
+  color: #86EFAC;
+}
+
+.q-option.wrong {
+  background: rgba(200,16,46,0.2);
+  border-color: var(--red);
+  color: #FCA5A5;
+}
+
+#qnext {
+  background: var(--gold);
+  color: var(--ink);
+  border: none;
+  padding: 10px 28px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  display: none;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+#qnext.visible {
+  display: block;
+}
+
+#stroke-indicator {
+  display: none;
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(200,16,46,0.9);
+  color: white;
+  padding: 4px 14px;
+  border-radius: 14px;
+  font-size: 10px;
+  font-weight: 700;
+  z-index: 20;
+  border: 1px solid var(--gold);
+  white-space: nowrap;
+}
+
+/* ── PAINEL DIREITO ── */
+#right-panel {
+  width: 280px;
+  background: var(--panel-bg);
+  border-left: 1px solid rgba(212,160,23,0.08);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
+}
+
+#tabs {
+  display: flex;
+  border-bottom: 1px solid rgba(212,160,23,0.08);
+  flex-shrink: 0;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px 2px;
+  text-align: center;
+  cursor: pointer;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+  font-weight: 700;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  font-family: inherit;
+  touch-action: manipulation;
+}
+
+.tab:active {
+  transform: scale(0.96);
+}
+
+.tab.active {
+  color: var(--gold-light);
+  border-bottom-color: var(--gold);
+}
+
+#panel-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212,160,23,0.15) transparent;
+}
+
+#panel-content::-webkit-scrollbar {
+  width: 3px;
+}
+#panel-content::-webkit-scrollbar-thumb {
+  background: rgba(212,160,23,0.15);
+  border-radius: 2px;
+}
+
+.panel-section {
+  display: none;
+}
+
+.panel-section.active {
+  display: block;
+}
+
+/* INFO LIÇÃO */
+.lesson-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 14px;
+  color: var(--gold-light);
+  margin-bottom: 2px;
+}
+
+.lesson-sub {
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 8px;
+}
+
+/* BUSCA */
+.search {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(212,160,23,0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: white;
+  font-size: 14px;
+  margin-bottom: 6px;
+  outline: none;
+  font-family: inherit;
+  -webkit-appearance: none;
+}
+
+.search::placeholder {
+  color: rgba(255,255,255,0.2);
+}
+
+.search:focus {
+  border-color: var(--gold);
+}
+
+/* VOCABULÁRIO */
+.vocab-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.12s;
+  border: 1px solid transparent;
+  min-height: 42px;
+  position: relative;
+}
+
+.vocab-item:active {
+  background: rgba(212,160,23,0.06);
+}
+
+.vocab-item.active {
+  background: rgba(200,16,46,0.12);
+  border-color: rgba(200,16,46,0.2);
+}
+
+.vocab-item .v-en {
+  display: none;
+  font-size: 8px;
+  color: rgba(255,255,255,0.3);
+  margin-left: 4px;
+}
+
+@media (min-width: 600px) {
+  .vocab-item .v-en {
+    display: inline;
+  }
+}
+
+.v-num {
+  font-size: 9px;
+  color: rgba(255,255,255,0.15);
+  min-width: 16px;
+  font-weight: 600;
+}
+
+.v-char {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 20px;
+  color: var(--gold-light);
+  min-width: 34px;
+  text-align: center;
+}
+
+.v-py {
+  font-size: 9px;
+  color: rgba(255,255,255,0.35);
+  flex: 1;
+}
+
+.v-pt {
+  font-size: 10px;
+  color: rgba(255,255,255,0.7);
+  flex: 1;
+  text-align: right;
+}
+
+/* TEXTOS - CENTRALIZADO */
+#text-content {
+  max-width: 100%;
+}
+
+.dialog-block {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.dialog-title {
+  font-size: 10px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.dialog-line {
+  margin-bottom: 6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  transition: background 0.15s;
+  text-align: center;
+}
+
+.dialog-line:hover {
+  background: rgba(212,160,23,0.04);
+}
+
+.dlg-sp {
+  font-size: 9px;
+  color: rgba(212,160,23,0.6);
+  font-weight: 700;
+}
+
+.dlg-zh {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.92);
+  line-height: 1.5;
+}
+
+.dlg-py {
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  font-style: italic;
+}
+
+.dlg-pt {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+}
+
+/* ESCRITA */
+#stroke-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+#stroke-char {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 24px;
+  color: var(--gold-light);
+}
+
+#stroke-py {
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+}
+
+#stroke-mean {
+  font-size: 11px;
+  color: var(--white);
+  font-weight: 600;
+}
+
+#stroke-canvas-wrap {
+  position: relative;
+  border: 1.5px solid rgba(212,160,23,0.15);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #FDF6E3;
+  width: 170px;
+  height: 170px;
+  touch-action: none;
+}
+
+#stroke-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#stroke-canvas {
+  display: block;
+  cursor: crosshair;
+  touch-action: none;
+  width: 100%;
+  height: 100%;
+}
+
+#stroke-ghost {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Noto Serif SC', serif;
+  color: rgba(200,16,46,0.06);
+  pointer-events: none;
+  text-align: center;
+  line-height: 1;
+}
+
+#stroke-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.sbtn {
+  background: rgba(212,160,23,0.06);
+  border: 1px solid rgba(212,160,23,0.15);
+  color: var(--gold-light);
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 11px;
+  transition: all 0.15s;
+  font-family: inherit;
+  min-height: 34px;
+  touch-action: manipulation;
+}
+
+.sbtn:active {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* TODAS AS 150 */
+.section-label {
+  font-size: 9px;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(212,160,23,0.06);
+}
+
+#all-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.word-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 6px;
+  padding: 5px 6px;
+  cursor: pointer;
+  transition: all 0.12s;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  touch-action: manipulation;
+}
+
+.word-card:active {
+  background: rgba(212,160,23,0.06);
+  border-color: rgba(212,160,23,0.12);
+}
+
+.wc-char {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 15px;
+  color: var(--gold-light);
+}
+
+.wc-py {
+  font-size: 7px;
+  color: rgba(255,255,255,0.3);
+}
+
+.wc-pt {
+  font-size: 8px;
+  color: rgba(255,255,255,0.5);
+  flex: 1;
+}
+
+.wc-en {
+  font-size: 7px;
+  color: rgba(255,255,255,0.2);
+}
+
+.wc-lesson {
+  font-size: 7px;
+  color: rgba(200,16,46,0.5);
+  font-weight: 700;
+  background: rgba(200,16,46,0.08);
+  padding: 0 6px;
+  border-radius: 3px;
+}
+
+/* TOOLTIP - INGLÊS NO HOVER */
+[data-en] {
+  position: relative;
+}
+
+[data-en]:hover::after,
+[data-en]:active::after {
+  content: attr(data-en);
+  position: absolute;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 4px;
+  white-space: nowrap;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+[data-en]:hover::before,
+[data-en]:active::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% - 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: var(--gold);
+  z-index: 100;
+}
+
+/* RESPONSIVO */
+@media (max-width: 700px) {
+  #right-panel {
+    width: 220px;
+  }
+  .c-char { font-size: 44px; }
+  .c-char.l2 { font-size: 36px; }
+  .c-char.l3 { font-size: 28px; }
+  .flashcard { height: 150px; }
+  #stroke-canvas-wrap { width: 140px; height: 140px; }
+}
+
+@media (max-width: 550px) {
+  #right-panel {
+    width: 180px;
+  }
+  .c-char { font-size: 36px; }
+  .c-char.l2 { font-size: 30px; }
+  .c-char.l3 { font-size: 24px; }
+  .flashcard { height: 130px; }
+  #stroke-canvas-wrap { width: 120px; height: 120px; }
+  .v-pt { font-size: 9px; }
+  .v-char { font-size: 17px; min-width: 28px; }
+  .tab { font-size: 8px; padding: 6px 2px; }
+  #card-wrap { width: min(240px, 80vw); }
+}
+
+@media (max-height: 600px) {
+  .flashcard { height: 120px; }
+  .c-char { font-size: 34px; }
+  .c-char.l2 { font-size: 28px; }
+  .c-char.l3 { font-size: 22px; }
+  #card-nav { bottom: 10px; }
+  #counter { bottom: 55px; }
+  .nav-btn { width: 36px; height: 36px; font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard { transition-duration: 0.01ms !important; }
+  * { animation-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div class="hdr-left">
+    <span class="hdr-icon">🐉</span>
+    <div class="hdr-title">
+      <h1>HSK 1 · 一级</h1>
+      <p>150 Palavras · Áudio</p>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <button class="mode-btn active" data-mode="cards" id="btn-cards">🃏</button>
+    <button class="mode-btn" data-mode="quiz" id="btn-quiz">🎯</button>
+    <button class="mode-btn" data-mode="stroke" id="btn-stroke">✍️</button>
+  </div>
+</header>
+
+<div id="lesson-bar"></div>
+
+<main id="main">
+  <!-- CANVAS ZONE -->
+  <div id="canvas-zone">
+    <canvas id="bg-c"></canvas>
+    <div id="progress"><span id="pct">0%</span></div>
+
+    <div id="card-wrap">
+      <div class="flashcard" id="flashcard">
+        <div class="card-face card-front">
+          <span class="c-tag" id="ctag">L1</span>
+          <span class="c-char" id="cchar">你</span>
+          <span class="c-py" id="cpy">nǐ</span>
+          <button class="audio-btn" id="audio-btn">🔊</button>
+          <span class="c-hint">👆 Toque para virar</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="c-meaning" id="cmean">você</span>
+          <span class="c-py-back" id="cpyb">nǐ</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="counter"><span id="ctr">1/10</span></div>
+
+    <div id="card-nav">
+      <button class="nav-btn" id="prev-btn">‹</button>
+      <button class="nav-btn" id="next-btn">›</button>
+    </div>
+
+    <div id="quiz-zone">
+      <div id="qscore">0%</div>
+      <div id="qchar">你</div>
+      <div id="qpy">nǐ</div>
+      <div id="qopts"></div>
+      <button id="qnext">Próxima →</button>
+    </div>
+
+    <div id="stroke-indicator">✍️ Escreva abaixo</div>
+  </div>
+
+  <!-- PAINEL DIREITO -->
+  <div id="right-panel">
+    <div id="tabs">
+      <button class="tab active" data-tab="vocab">📖 Lição</button>
+      <button class="tab" data-tab="text">💬 Textos</button>
+      <button class="tab" data-tab="stroke">✍️ Escrever</button>
+      <button class="tab" data-tab="all">🔤 150</button>
+    </div>
+    <div id="panel-content">
+      <div class="panel-section active" id="sec-vocab">
+        <div id="lesson-info"></div>
+        <input class="search" id="search-vocab" placeholder="🔍 Buscar..." autocomplete="off">
+        <div id="vocab-list"></div>
+      </div>
+      <div class="panel-section" id="sec-text">
+        <div id="text-content"></div>
+      </div>
+      <div class="panel-section" id="sec-stroke">
+        <div id="stroke-box">
+          <div id="stroke-char">你</div>
+          <div id="stroke-py">nǐ</div>
+          <div id="stroke-mean">você</div>
+          <div id="stroke-canvas-wrap">
+            <canvas id="stroke-grid" width="220" height="220"></canvas>
+            <canvas id="stroke-canvas" width="220" height="220"></canvas>
+            <div id="stroke-ghost">你</div>
+          </div>
+          <div id="stroke-nav">
+            <button class="sbtn" id="stroke-prev">‹</button>
+            <button class="sbtn" id="stroke-clear">🗑️</button>
+            <button class="sbtn" id="stroke-next">›</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-section" id="sec-all">
+        <div class="section-label">Todas as 150 palavras</div>
+        <input class="search" id="search-all" placeholder="🔍 Buscar..." autocomplete="off">
+        <div id="all-grid"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// HSK 1 — DADOS COMPLETOS (150 palavras com INGLÊS)
+// ═══════════════════════════════════════════════════════════════
+
+const LESSONS = [
+  {num:1,zh:"你好",py:"Nǐ hǎo",pt:"Olá",
+    words:[
+      {ch:"你",py:"nǐ",pt:"você (singular)",en:"you"},
+      {ch:"好",py:"hǎo",pt:"bom, bem",en:"good"},
+      {ch:"您",py:"nín",pt:"você (formal)",en:"you (formal)"},
+      {ch:"你们",py:"nǐmen",pt:"vocês",en:"you (plural)"},
+      {ch:"对不起",py:"duìbuqǐ",pt:"desculpe",en:"sorry"},
+      {ch:"没关系",py:"méi guānxi",pt:"não tem problema",en:"it's okay"},
+    ],
+    texts:[{title:"1 · 打招呼",lines:[
+      {sp:"A",zh:"你好！",py:"Nǐ hǎo!",pt:"Olá!"},
+      {sp:"B",zh:"你好！",py:"Nǐ hǎo!",pt:"Olá!"},
+    ]}]},
+  {num:2,zh:"谢谢你",py:"Xièxie nǐ",pt:"Obrigado",
+    words:[
+      {ch:"谢谢",py:"xièxie",pt:"obrigado",en:"thanks"},
+      {ch:"不",py:"bù",pt:"não",en:"not"},
+      {ch:"不客气",py:"bú kèqi",pt:"de nada",en:"you're welcome"},
+      {ch:"再见",py:"zàijiàn",pt:"tchau",en:"goodbye"},
+    ],
+    texts:[{title:"1 · 感谢",lines:[
+      {sp:"A",zh:"谢谢！",py:"Xièxie!",pt:"Obrigado!"},
+      {sp:"B",zh:"不客气！",py:"Bú kèqi!",pt:"De nada!"},
+    ]}]},
+  {num:3,zh:"你叫什么名字",py:"Nǐ jiào shénme míngzi",pt:"Qual é o seu nome?",
+    words:[
+      {ch:"叫",py:"jiào",pt:"chamar-se",en:"call"},
+      {ch:"什么",py:"shénme",pt:"o quê",en:"what"},
+      {ch:"名字",py:"míngzi",pt:"nome",en:"name"},
+      {ch:"我",py:"wǒ",pt:"eu",en:"I"},
+      {ch:"是",py:"shì",pt:"ser",en:"be"},
+      {ch:"老师",py:"lǎoshī",pt:"professor(a)",en:"teacher"},
+      {ch:"吗",py:"ma",pt:"(partícula interrogativa)",en:"(question)"},
+      {ch:"学生",py:"xuéshēng",pt:"estudante",en:"student"},
+      {ch:"人",py:"rén",pt:"pessoa",en:"person"},
+      {ch:"中国",py:"Zhōngguó",pt:"China",en:"China"},
+      {ch:"美国",py:"Měiguó",pt:"Estados Unidos",en:"USA"},
+    ],
+    texts:[{title:"1 · 自我介绍",lines:[
+      {sp:"A",zh:"你叫什么名字？",py:"Nǐ jiào shénme míngzi?",pt:"Qual é o seu nome?"},
+      {sp:"B",zh:"我叫李月。",py:"Wǒ jiào Lǐ Yuè.",pt:"Meu nome é Li Yue."},
+    ]}]},
+  {num:4,zh:"她是我的汉语老师",py:"Tā shì wǒ de Hànyǔ lǎoshī",pt:"Ela é minha professora de chinês",
+    words:[
+      {ch:"她",py:"tā",pt:"ela",en:"she"},
+      {ch:"谁",py:"shéi",pt:"quem",en:"who"},
+      {ch:"的",py:"de",pt:"(partícula possessiva)",en:"(possessive)"},
+      {ch:"汉语",py:"Hànyǔ",pt:"chinês (idioma)",en:"Chinese"},
+      {ch:"哪",py:"nǎ",pt:"qual",en:"which"},
+      {ch:"国",py:"guó",pt:"país",en:"country"},
+      {ch:"呢",py:"ne",pt:"(partícula interrogativa)",en:"(question)"},
+      {ch:"他",py:"tā",pt:"ele",en:"he"},
+      {ch:"同学",py:"tóngxué",pt:"colega",en:"classmate"},
+      {ch:"朋友",py:"péngyou",pt:"amigo(a)",en:"friend"},
+    ],
+    texts:[{title:"1 · Apresentando pessoas",lines:[
+      {sp:"A",zh:"她是谁？",py:"Tā shì shéi?",pt:"Quem é ela?"},
+      {sp:"B",zh:"她是我的汉语老师。",py:"Tā shì wǒ de Hànyǔ lǎoshī.",pt:"Ela é minha professora de chinês."},
+    ]}]},
+  {num:5,zh:"她女儿今年二十岁",py:"Tā nǚ'ér jīnnián èrshí suì",pt:"A filha dela tem 20 anos",
+    words:[
+      {ch:"家",py:"jiā",pt:"casa, família",en:"home"},
+      {ch:"有",py:"yǒu",pt:"ter, haver",en:"have"},
+      {ch:"口",py:"kǒu",pt:"(classif. família)",en:"(measure)"},
+      {ch:"女儿",py:"nǚ'ér",pt:"filha",en:"daughter"},
+      {ch:"儿",py:"ér",pt:"filho",en:"son"},
+      {ch:"岁",py:"suì",pt:"anos (idade)",en:"years old"},
+      {ch:"了",py:"le",pt:"(partícula de mudança)",en:"(particle)"},
+      {ch:"今年",py:"jīnnián",pt:"este ano",en:"this year"},
+      {ch:"多",py:"duō",pt:"quanto",en:"how much"},
+      {ch:"大",py:"dà",pt:"grande, velho",en:"big"},
+      {ch:"几",py:"jǐ",pt:"quantos",en:"how many"},
+    ],
+    texts:[{title:"1 · Família",lines:[
+      {sp:"A",zh:"你家有几口人？",py:"Nǐ jiā yǒu jǐ kǒu rén?",pt:"Quantas pessoas na sua família?"},
+      {sp:"B",zh:"我家有三口人。",py:"Wǒ jiā yǒu sān kǒu rén.",pt:"Minha família tem três pessoas."},
+    ]}]},
+  {num:6,zh:"我会说汉语",py:"Wǒ huì shuō Hànyǔ",pt:"Eu sei falar chinês",
+    words:[
+      {ch:"会",py:"huì",pt:"saber, ser capaz",en:"can"},
+      {ch:"说",py:"shuō",pt:"falar",en:"speak"},
+      {ch:"妈妈",py:"māma",pt:"mãe",en:"mother"},
+      {ch:"菜",py:"cài",pt:"prato, comida",en:"dish"},
+      {ch:"很",py:"hěn",pt:"muito",en:"very"},
+      {ch:"好吃",py:"hǎochī",pt:"gostoso",en:"delicious"},
+      {ch:"做",py:"zuò",pt:"fazer, cozinhar",en:"make"},
+      {ch:"写",py:"xiě",pt:"escrever",en:"write"},
+      {ch:"汉字",py:"Hànzì",pt:"caractere chinês",en:"Chinese character"},
+      {ch:"字",py:"zì",pt:"caractere",en:"character"},
+      {ch:"怎么",py:"zěnme",pt:"como",en:"how"},
+      {ch:"读",py:"dú",pt:"ler",en:"read"},
+    ],
+    texts:[{title:"1 · Habilidades",lines:[
+      {sp:"A",zh:"你会说汉语吗？",py:"Nǐ huì shuō Hànyǔ ma?",pt:"Você sabe falar chinês?"},
+      {sp:"B",zh:"我会说汉语。",py:"Wǒ huì shuō Hànyǔ.",pt:"Eu sei falar chinês."},
+    ]}]},
+  {num:7,zh:"今天几号",py:"Jīntiān jǐ hào",pt:"Que dia é hoje?",
+    words:[
+      {ch:"请",py:"qǐng",pt:"por favor",en:"please"},
+      {ch:"问",py:"wèn",pt:"perguntar",en:"ask"},
+      {ch:"今天",py:"jīntiān",pt:"hoje",en:"today"},
+      {ch:"号",py:"hào",pt:"número (data)",en:"date"},
+      {ch:"月",py:"yuè",pt:"mês",en:"month"},
+      {ch:"星期",py:"xīngqī",pt:"semana",en:"week"},
+      {ch:"昨天",py:"zuótiān",pt:"ontem",en:"yesterday"},
+      {ch:"明天",py:"míngtiān",pt:"amanhã",en:"tomorrow"},
+      {ch:"去",py:"qù",pt:"ir",en:"go"},
+      {ch:"学校",py:"xuéxiào",pt:"escola",en:"school"},
+      {ch:"看",py:"kàn",pt:"ver, ler",en:"read"},
+      {ch:"书",py:"shū",pt:"livro",en:"book"},
+    ],
+    texts:[{title:"1 · Datas",lines:[
+      {sp:"A",zh:"今天几号？",py:"Jīntiān jǐ hào?",pt:"Que dia é hoje?"},
+      {sp:"B",zh:"今天9月1号。",py:"Jīntiān jiǔ yuè yī hào.",pt:"Hoje é 1º de setembro."},
+    ]}]},
+  {num:8,zh:"我想喝茶",py:"Wǒ xiǎng hē chá",pt:"Eu quero tomar chá",
+    words:[
+      {ch:"想",py:"xiǎng",pt:"querer",en:"want"},
+      {ch:"喝",py:"hē",pt:"beber",en:"drink"},
+      {ch:"茶",py:"chá",pt:"chá",en:"tea"},
+      {ch:"吃",py:"chī",pt:"comer",en:"eat"},
+      {ch:"米饭",py:"mǐfàn",pt:"arroz",en:"rice"},
+      {ch:"下午",py:"xiàwǔ",pt:"tarde",en:"afternoon"},
+      {ch:"商店",py:"shāngdiàn",pt:"loja",en:"store"},
+      {ch:"买",py:"mǎi",pt:"comprar",en:"buy"},
+      {ch:"个",py:"gè",pt:"(classificador)",en:"(measure)"},
+      {ch:"杯子",py:"bēizi",pt:"copo",en:"cup"},
+      {ch:"这",py:"zhè",pt:"este",en:"this"},
+      {ch:"多少",py:"duōshǎo",pt:"quanto",en:"how much"},
+      {ch:"钱",py:"qián",pt:"dinheiro",en:"money"},
+      {ch:"块",py:"kuài",pt:"yuan",en:"yuan"},
+      {ch:"那",py:"nà",pt:"aquele",en:"that"},
+    ],
+    texts:[{title:"1 · Compras",lines:[
+      {sp:"A",zh:"你想喝什么？",py:"Nǐ xiǎng hē shénme?",pt:"O que você quer beber?"},
+      {sp:"B",zh:"我想喝茶。",py:"Wǒ xiǎng hē chá.",pt:"Quero tomar chá."},
+    ]}]},
+  {num:9,zh:"你儿子在哪儿工作",py:"Nǐ érzi zài nǎr gōngzuò",pt:"Onde seu filho trabalha?",
+    words:[
+      {ch:"小",py:"xiǎo",pt:"pequeno",en:"small"},
+      {ch:"猫",py:"māo",pt:"gato",en:"cat"},
+      {ch:"在",py:"zài",pt:"estar em",en:"at"},
+      {ch:"那儿",py:"nàr",pt:"ali",en:"there"},
+      {ch:"狗",py:"gǒu",pt:"cachorro",en:"dog"},
+      {ch:"椅子",py:"yǐzi",pt:"cadeira",en:"chair"},
+      {ch:"下面",py:"xiàmiàn",pt:"embaixo",en:"below"},
+      {ch:"哪儿",py:"nǎr",pt:"onde",en:"where"},
+      {ch:"工作",py:"gōngzuò",pt:"trabalhar",en:"work"},
+      {ch:"儿子",py:"érzi",pt:"filho",en:"son"},
+      {ch:"医院",py:"yīyuàn",pt:"hospital",en:"hospital"},
+      {ch:"医生",py:"yīshēng",pt:"médico",en:"doctor"},
+      {ch:"爸爸",py:"bàba",pt:"pai",en:"father"},
+    ],
+    texts:[{title:"1 · Localização",lines:[
+      {sp:"A",zh:"小猫在哪儿？",py:"Xiǎo māo zài nǎr?",pt:"Onde está o gatinho?"},
+      {sp:"B",zh:"小猫在那儿。",py:"Xiǎo māo zài nàr.",pt:"O gatinho está ali."},
+    ]}]},
+  {num:10,zh:"我能坐这儿吗",py:"Wǒ néng zuò zhèr ma",pt:"Posso sentar aqui?",
+    words:[
+      {ch:"桌子",py:"zhuōzi",pt:"mesa",en:"table"},
+      {ch:"上",py:"shàng",pt:"em cima",en:"on"},
+      {ch:"电脑",py:"diànnǎo",pt:"computador",en:"computer"},
+      {ch:"和",py:"hé",pt:"e",en:"and"},
+      {ch:"本",py:"běn",pt:"(classif. livros)",en:"(measure)"},
+      {ch:"里",py:"lǐ",pt:"dentro",en:"inside"},
+      {ch:"前面",py:"qiánmiàn",pt:"na frente",en:"front"},
+      {ch:"后面",py:"hòumiàn",pt:"atrás",en:"behind"},
+      {ch:"这儿",py:"zhèr",pt:"aqui",en:"here"},
+      {ch:"没有",py:"méiyǒu",pt:"não ter",en:"don't have"},
+      {ch:"能",py:"néng",pt:"poder",en:"can"},
+      {ch:"坐",py:"zuò",pt:"sentar",en:"sit"},
+    ],
+    texts:[{title:"1 · Permissão",lines:[
+      {sp:"A",zh:"我能坐这儿吗？",py:"Wǒ néng zuò zhèr ma?",pt:"Posso sentar aqui?"},
+      {sp:"B",zh:"请坐。",py:"Qǐng zuò.",pt:"Por favor, sente-se."},
+    ]}]},
+  {num:11,zh:"现在几点",py:"Xiànzài jǐ diǎn",pt:"Que horas são?",
+    words:[
+      {ch:"现在",py:"xiànzài",pt:"agora",en:"now"},
+      {ch:"点",py:"diǎn",pt:"hora",en:"o'clock"},
+      {ch:"分",py:"fēn",pt:"minuto",en:"minute"},
+      {ch:"中午",py:"zhōngwǔ",pt:"meio-dia",en:"noon"},
+      {ch:"吃饭",py:"chī fàn",pt:"comer",en:"eat meal"},
+      {ch:"时候",py:"shíhou",pt:"momento",en:"time"},
+      {ch:"回",py:"huí",pt:"voltar",en:"return"},
+      {ch:"我们",py:"wǒmen",pt:"nós",en:"we"},
+      {ch:"电影",py:"diànyǐng",pt:"filme",en:"movie"},
+      {ch:"住",py:"zhù",pt:"morar",en:"live"},
+      {ch:"前",py:"qián",pt:"antes",en:"before"},
+      {ch:"北京",py:"Běijīng",pt:"Pequim",en:"Beijing"},
+    ],
+    texts:[{title:"1 · Horas",lines:[
+      {sp:"A",zh:"现在几点？",py:"Xiànzài jǐ diǎn?",pt:"Que horas são?"},
+      {sp:"B",zh:"现在十点十分。",py:"Xiànzài shí diǎn shí fēn.",pt:"Agora são 10:10."},
+    ]}]},
+  {num:12,zh:"明天天气怎么样",py:"Míngtiān tiānqì zěnmeyàng",pt:"Como vai estar o tempo?",
+    words:[
+      {ch:"天气",py:"tiānqì",pt:"clima",en:"weather"},
+      {ch:"怎么样",py:"zěnmeyàng",pt:"como está",en:"how"},
+      {ch:"太",py:"tài",pt:"muito",en:"too"},
+      {ch:"热",py:"rè",pt:"quente",en:"hot"},
+      {ch:"冷",py:"lěng",pt:"frio",en:"cold"},
+      {ch:"下雨",py:"xià yǔ",pt:"chover",en:"rain"},
+      {ch:"小姐",py:"xiǎojiě",pt:"senhorita",en:"Miss"},
+      {ch:"来",py:"lái",pt:"vir",en:"come"},
+      {ch:"身体",py:"shēntǐ",pt:"saúde",en:"body"},
+      {ch:"爱",py:"ài",pt:"amar",en:"love"},
+      {ch:"些",py:"xiē",pt:"alguns",en:"some"},
+      {ch:"水果",py:"shuǐguǒ",pt:"fruta",en:"fruit"},
+      {ch:"水",py:"shuǐ",pt:"água",en:"water"},
+    ],
+    texts:[{title:"1 · Clima",lines:[
+      {sp:"A",zh:"明天天气怎么样？",py:"Míngtiān tiānqì zěnmeyàng?",pt:"Como vai estar o tempo amanhã?"},
+      {sp:"B",zh:"明天天气很好。",py:"Míngtiān tiānqì hěn hǎo.",pt:"Amanhã vai fazer bom tempo."},
+    ]}]},
+  {num:13,zh:"他在学做中国菜呢",py:"Tā zài xué zuò Zhōngguó cài ne",pt:"Ele está aprendendo a cozinhar",
+    words:[
+      {ch:"喂",py:"wèi",pt:"alô",en:"hello"},
+      {ch:"也",py:"yě",pt:"também",en:"also"},
+      {ch:"学习",py:"xuéxí",pt:"estudar",en:"study"},
+      {ch:"上午",py:"shàngwǔ",pt:"manhã",en:"morning"},
+      {ch:"睡觉",py:"shuìjiào",pt:"dormir",en:"sleep"},
+      {ch:"电视",py:"diànshì",pt:"televisão",en:"TV"},
+      {ch:"喜欢",py:"xǐhuān",pt:"gostar",en:"like"},
+      {ch:"给",py:"gěi",pt:"para",en:"to"},
+      {ch:"打电话",py:"dǎ diànhuà",pt:"telefonar",en:"call"},
+      {ch:"吧",py:"ba",pt:"(partícula)",en:"(particle)"},
+    ],
+    texts:[{title:"1 · Ações",lines:[
+      {sp:"A",zh:"喂，你在做什么呢？",py:"Wèi, nǐ zài zuò shénme ne?",pt:"Alô, o que você está fazendo?"},
+      {sp:"B",zh:"我在看书呢。",py:"Wǒ zài kàn shū ne.",pt:"Estou lendo."},
+    ]}]},
+  {num:14,zh:"她买了不少衣服",py:"Tā mǎi le bù shǎo yīfu",pt:"Ela comprou muitas roupas",
+    words:[
+      {ch:"东西",py:"dōngxi",pt:"coisas",en:"thing"},
+      {ch:"一点儿",py:"yīdiǎnr",pt:"um pouco",en:"a little"},
+      {ch:"苹果",py:"píngguǒ",pt:"maçã",en:"apple"},
+      {ch:"看见",py:"kànjiàn",pt:"ver",en:"see"},
+      {ch:"先生",py:"xiānsheng",pt:"senhor",en:"Mr."},
+      {ch:"开",py:"kāi",pt:"abrir",en:"open"},
+      {ch:"车",py:"chē",pt:"carro",en:"car"},
+      {ch:"回来",py:"huílái",pt:"voltar",en:"come back"},
+      {ch:"分钟",py:"fēnzhōng",pt:"minuto",en:"minute"},
+      {ch:"后",py:"hòu",pt:"depois",en:"after"},
+      {ch:"衣服",py:"yīfu",pt:"roupa",en:"clothes"},
+      {ch:"漂亮",py:"piàoliang",pt:"bonito",en:"beautiful"},
+      {ch:"啊",py:"a",pt:"(exclamação)",en:"(exclamation)"},
+      {ch:"少",py:"shǎo",pt:"pouco",en:"few"},
+      {ch:"这些",py:"zhèxiē",pt:"estes",en:"these"},
+      {ch:"都",py:"dōu",pt:"todos",en:"all"},
+    ],
+    texts:[{title:"1 · Compras",lines:[
+      {sp:"A",zh:"你买什么了？",py:"Nǐ mǎi shénme le?",pt:"O que você comprou?"},
+      {sp:"B",zh:"我买了一点儿苹果。",py:"Wǒ mǎi le yīdiǎnr píngguǒ.",pt:"Comprei algumas maçãs."},
+    ]}]},
+  {num:15,zh:"我是坐飞机来的",py:"Wǒ shì zuò fēijī lái de",pt:"Eu vim de avião",
+    words:[
+      {ch:"认识",py:"rènshi",pt:"conhecer",en:"know"},
+      {ch:"年",py:"nián",pt:"ano",en:"year"},
+      {ch:"大学",py:"dàxué",pt:"universidade",en:"university"},
+      {ch:"饭店",py:"fàndiàn",pt:"restaurante",en:"restaurant"},
+      {ch:"出租车",py:"chūzūchē",pt:"táxi",en:"taxi"},
+      {ch:"一起",py:"yìqǐ",pt:"juntos",en:"together"},
+      {ch:"高兴",py:"gāoxìng",pt:"feliz",en:"happy"},
+      {ch:"听",py:"tīng",pt:"ouvir",en:"listen"},
+      {ch:"飞机",py:"fēijī",pt:"avião",en:"airplane"},
+    ],
+    texts:[{title:"1 · Encontros",lines:[
+      {sp:"A",zh:"很高兴认识您！",py:"Hěn gāoxìng rènshi nín!",pt:"Muito prazer em conhecê-lo!"},
+      {sp:"B",zh:"认识你我也很高兴！",py:"Rènshi nǐ wǒ yě hěn gāoxìng!",pt:"O prazer é meu também!"},
+    ]}]}
+];
+
+const ALL_150 = [
+  {ch:"爱",py:"ài",pt:"amar",en:"love"},{ch:"八",py:"bā",pt:"oito",en:"eight"},
+  {ch:"爸爸",py:"bàba",pt:"pai",en:"father"},{ch:"吧",py:"ba",pt:"(partícula)",en:"(particle)"},
+  {ch:"北京",py:"Běijīng",pt:"Pequim",en:"Beijing"},{ch:"本",py:"běn",pt:"(classif.)",en:"(measure)"},
+  {ch:"不",py:"bù",pt:"não",en:"not"},{ch:"不客气",py:"bú kèqi",pt:"de nada",en:"you're welcome"},
+  {ch:"菜",py:"cài",pt:"prato",en:"dish"},{ch:"茶",py:"chá",pt:"chá",en:"tea"},
+  {ch:"车",py:"chē",pt:"carro",en:"car"},{ch:"吃",py:"chī",pt:"comer",en:"eat"},
+  {ch:"吃饭",py:"chī fàn",pt:"comer",en:"eat meal"},{ch:"出租车",py:"chūzūchē",pt:"táxi",en:"taxi"},
+  {ch:"大",py:"dà",pt:"grande",en:"big"},{ch:"打电话",py:"dǎ diànhuà",pt:"telefonar",en:"call"},
+  {ch:"大学",py:"dàxué",pt:"universidade",en:"university"},{ch:"的",py:"de",pt:"(possessivo)",en:"(possessive)"},
+  {ch:"点",py:"diǎn",pt:"hora",en:"o'clock"},{ch:"电脑",py:"diànnǎo",pt:"computador",en:"computer"},
+  {ch:"电视",py:"diànshì",pt:"TV",en:"TV"},{ch:"电影",py:"diànyǐng",pt:"filme",en:"movie"},
+  {ch:"东西",py:"dōngxi",pt:"coisas",en:"thing"},{ch:"都",py:"dōu",pt:"todos",en:"all"},
+  {ch:"读",py:"dú",pt:"ler",en:"read"},{ch:"对不起",py:"duìbuqǐ",pt:"desculpe",en:"sorry"},
+  {ch:"多",py:"duō",pt:"quanto",en:"much"},{ch:"多少",py:"duōshǎo",pt:"quanto",en:"how much"},
+  {ch:"二",py:"èr",pt:"dois",en:"two"},{ch:"儿子",py:"érzi",pt:"filho",en:"son"},
+  {ch:"饭店",py:"fàndiàn",pt:"restaurante",en:"restaurant"},{ch:"飞机",py:"fēijī",pt:"avião",en:"airplane"},
+  {ch:"分",py:"fēn",pt:"minuto",en:"minute"},{ch:"分钟",py:"fēnzhōng",pt:"minuto",en:"minute"},
+  {ch:"高兴",py:"gāoxìng",pt:"feliz",en:"happy"},{ch:"个",py:"gè",pt:"(classif.)",en:"(measure)"},
+  {ch:"给",py:"gěi",pt:"para",en:"to"},{ch:"工作",py:"gōngzuò",pt:"trabalhar",en:"work"},
+  {ch:"狗",py:"gǒu",pt:"cachorro",en:"dog"},{ch:"国",py:"guó",pt:"país",en:"country"},
+  {ch:"好",py:"hǎo",pt:"bom",en:"good"},{ch:"好吃",py:"hǎochī",pt:"gostoso",en:"delicious"},
+  {ch:"号",py:"hào",pt:"número",en:"number"},{ch:"喝",py:"hē",pt:"beber",en:"drink"},
+  {ch:"和",py:"hé",pt:"e",en:"and"},{ch:"很",py:"hěn",pt:"muito",en:"very"},
+  {ch:"后面",py:"hòumiàn",pt:"atrás",en:"behind"},{ch:"后",py:"hòu",pt:"depois",en:"after"},
+  {ch:"回",py:"huí",pt:"voltar",en:"return"},{ch:"回来",py:"huílái",pt:"voltar",en:"come back"},
+  {ch:"会",py:"huì",pt:"saber",en:"can"},{ch:"几",py:"jǐ",pt:"quantos",en:"how many"},
+  {ch:"家",py:"jiā",pt:"casa",en:"home"},{ch:"叫",py:"jiào",pt:"chamar",en:"call"},
+  {ch:"今天",py:"jīntiān",pt:"hoje",en:"today"},{ch:"今年",py:"jīnnián",pt:"este ano",en:"this year"},
+  {ch:"九",py:"jiǔ",pt:"nove",en:"nine"},{ch:"开",py:"kāi",pt:"abrir",en:"open"},
+  {ch:"看",py:"kàn",pt:"ver",en:"read"},{ch:"看见",py:"kànjiàn",pt:"ver",en:"see"},
+  {ch:"块",py:"kuài",pt:"yuan",en:"yuan"},{ch:"来",py:"lái",pt:"vir",en:"come"},
+  {ch:"老师",py:"lǎoshī",pt:"professor",en:"teacher"},{ch:"了",py:"le",pt:"(partícula)",en:"(particle)"},
+  {ch:"冷",py:"lěng",pt:"frio",en:"cold"},{ch:"里",py:"lǐ",pt:"dentro",en:"inside"},
+  {ch:"六",py:"liù",pt:"seis",en:"six"},{ch:"妈妈",py:"māma",pt:"mãe",en:"mother"},
+  {ch:"吗",py:"ma",pt:"(interrogativa)",en:"(question)"},{ch:"买",py:"mǎi",pt:"comprar",en:"buy"},
+  {ch:"猫",py:"māo",pt:"gato",en:"cat"},{ch:"没关系",py:"méi guānxi",pt:"não tem problema",en:"it's okay"},
+  {ch:"没有",py:"méiyǒu",pt:"não ter",en:"don't have"},{ch:"美国",py:"Měiguó",pt:"EUA",en:"USA"},
+  {ch:"米饭",py:"mǐfàn",pt:"arroz",en:"rice"},{ch:"名字",py:"míngzi",pt:"nome",en:"name"},
+  {ch:"明天",py:"míngtiān",pt:"amanhã",en:"tomorrow"},{ch:"哪",py:"nǎ",pt:"qual",en:"which"},
+  {ch:"哪儿",py:"nǎr",pt:"onde",en:"where"},{ch:"那",py:"nà",pt:"aquele",en:"that"},
+  {ch:"那儿",py:"nàr",pt:"ali",en:"there"},{ch:"呢",py:"ne",pt:"(interrogativa)",en:"(question)"},
+  {ch:"能",py:"néng",pt:"poder",en:"can"},{ch:"你",py:"nǐ",pt:"você",en:"you"},
+  {ch:"你们",py:"nǐmen",pt:"vocês",en:"you"},{ch:"年",py:"nián",pt:"ano",en:"year"},
+  {ch:"您",py:"nín",pt:"você (formal)",en:"you"},{ch:"女儿",py:"nǚ'ér",pt:"filha",en:"daughter"},
+  {ch:"朋友",py:"péngyou",pt:"amigo",en:"friend"},{ch:"漂亮",py:"piàoliang",pt:"bonito",en:"beautiful"},
+  {ch:"苹果",py:"píngguǒ",pt:"maçã",en:"apple"},{ch:"七",py:"qī",pt:"sete",en:"seven"},
+  {ch:"前",py:"qián",pt:"antes",en:"before"},{ch:"前面",py:"qiánmiàn",pt:"na frente",en:"front"},
+  {ch:"钱",py:"qián",pt:"dinheiro",en:"money"},{ch:"请",py:"qǐng",pt:"por favor",en:"please"},
+  {ch:"去",py:"qù",pt:"ir",en:"go"},{ch:"热",py:"rè",pt:"quente",en:"hot"},
+  {ch:"人",py:"rén",pt:"pessoa",en:"person"},{ch:"认识",py:"rènshi",pt:"conhecer",en:"know"},
+  {ch:"三",py:"sān",pt:"três",en:"three"},{ch:"商店",py:"shāngdiàn",pt:"loja",en:"store"},
+  {ch:"上",py:"shàng",pt:"em cima",en:"on"},{ch:"上午",py:"shàngwǔ",pt:"manhã",en:"morning"},
+  {ch:"少",py:"shǎo",pt:"pouco",en:"few"},{ch:"谁",py:"shéi",pt:"quem",en:"who"},
+  {ch:"什么",py:"shénme",pt:"o quê",en:"what"},{ch:"十",py:"shí",pt:"dez",en:"ten"},
+  {ch:"时候",py:"shíhou",pt:"momento",en:"time"},{ch:"是",py:"shì",pt:"ser",en:"be"},
+  {ch:"书",py:"shū",pt:"livro",en:"book"},{ch:"水",py:"shuǐ",pt:"água",en:"water"},
+  {ch:"水果",py:"shuǐguǒ",pt:"fruta",en:"fruit"},{ch:"睡觉",py:"shuìjiào",pt:"dormir",en:"sleep"},
+  {ch:"说",py:"shuō",pt:"falar",en:"speak"},{ch:"四",py:"sì",pt:"quatro",en:"four"},
+  {ch:"岁",py:"suì",pt:"anos",en:"years old"},{ch:"他",py:"tā",pt:"ele",en:"he"},
+  {ch:"她",py:"tā",pt:"ela",en:"she"},{ch:"太",py:"tài",pt:"muito",en:"too"},
+  {ch:"天气",py:"tiānqì",pt:"clima",en:"weather"},{ch:"听",py:"tīng",pt:"ouvir",en:"listen"},
+  {ch:"同学",py:"tóngxué",pt:"colega",en:"classmate"},{ch:"喂",py:"wèi",pt:"alô",en:"hello"},
+  {ch:"我",py:"wǒ",pt:"eu",en:"I"},{ch:"我们",py:"wǒmen",pt:"nós",en:"we"},
+  {ch:"五",py:"wǔ",pt:"cinco",en:"five"},{ch:"喜欢",py:"xǐhuān",pt:"gostar",en:"like"},
+  {ch:"下",py:"xià",pt:"embaixo",en:"below"},{ch:"下午",py:"xiàwǔ",pt:"tarde",en:"afternoon"},
+  {ch:"下雨",py:"xià yǔ",pt:"chover",en:"rain"},{ch:"先生",py:"xiānsheng",pt:"senhor",en:"Mr."},
+  {ch:"现在",py:"xiànzài",pt:"agora",en:"now"},{ch:"想",py:"xiǎng",pt:"querer",en:"want"},
+  {ch:"小",py:"xiǎo",pt:"pequeno",en:"small"},{ch:"小姐",py:"xiǎojiě",pt:"senhorita",en:"Miss"},
+  {ch:"些",py:"xiē",pt:"alguns",en:"some"},{ch:"写",py:"xiě",pt:"escrever",en:"write"},
+  {ch:"谢谢",py:"xièxie",pt:"obrigado",en:"thanks"},{ch:"星期",py:"xīngqī",pt:"semana",en:"week"},
+  {ch:"学习",py:"xuéxí",pt:"estudar",en:"study"},{ch:"学生",py:"xuéshēng",pt:"estudante",en:"student"},
+  {ch:"学校",py:"xuéxiào",pt:"escola",en:"school"},{ch:"一",py:"yī",pt:"um",en:"one"},
+  {ch:"衣服",py:"yīfu",pt:"roupa",en:"clothes"},{ch:"医生",py:"yīshēng",pt:"médico",en:"doctor"},
+  {ch:"医院",py:"yīyuàn",pt:"hospital",en:"hospital"},{ch:"椅子",py:"yǐzi",pt:"cadeira",en:"chair"},
+  {ch:"一点儿",py:"yīdiǎnr",pt:"um pouco",en:"a little"},{ch:"一起",py:"yìqǐ",pt:"juntos",en:"together"},
+  {ch:"有",py:"yǒu",pt:"ter",en:"have"},{ch:"月",py:"yuè",pt:"mês",en:"month"},
+  {ch:"在",py:"zài",pt:"estar em",en:"at"},{ch:"再见",py:"zàijiàn",pt:"tchau",en:"goodbye"},
+  {ch:"怎么",py:"zěnme",pt:"como",en:"how"},{ch:"怎么样",py:"zěnmeyàng",pt:"como está",en:"how"},
+  {ch:"这",py:"zhè",pt:"este",en:"this"},{ch:"这儿",py:"zhèr",pt:"aqui",en:"here"},
+  {ch:"这些",py:"zhèxiē",pt:"estes",en:"these"},{ch:"中国",py:"Zhōngguó",pt:"China",en:"China"},
+  {ch:"中午",py:"zhōngwǔ",pt:"meio-dia",en:"noon"},{ch:"住",py:"zhù",pt:"morar",en:"live"},
+  {ch:"桌子",py:"zhuōzi",pt:"mesa",en:"table"},{ch:"字",py:"zì",pt:"caractere",en:"character"},
+  {ch:"昨天",py:"zuótiān",pt:"ontem",en:"yesterday"},{ch:"做",py:"zuò",pt:"fazer",en:"do"},
+  {ch:"坐",py:"zuò",pt:"sentar",en:"sit"}
+];
+
+// ═══════════════════════════════════════════════════════════════
+// ESTADO E LÓGICA
+// ═══════════════════════════════════════════════════════════════
+
+const state = { lesson: 0, card: 0, flipped: false, mode: 'cards', tab: 'vocab', strokeIdx: 0 };
+const quiz = { score: 0, total: 0, answered: false, correctIdx: 0 };
+
+const $ = id => document.getElementById(id);
+const $$ = sel => document.querySelectorAll(sel);
+
+const els = {
+  lessonBar: $('lesson-bar'), flashcard: $('flashcard'), ctag: $('ctag'),
+  cchar: $('cchar'), cpy: $('cpy'), cmean: $('cmean'), cpyb: $('cpyb'),
+  ctr: $('ctr'), progress: $('pct'), cardWrap: $('card-wrap'),
+  quizZone: $('quiz-zone'), qscore: $('qscore'), qchar: $('qchar'),
+  qpy: $('qpy'), qopts: $('qopts'), qnext: $('qnext'),
+  strokeIndicator: $('stroke-indicator'), lessonInfo: $('lesson-info'),
+  searchVocab: $('search-vocab'), vocabList: $('vocab-list'),
+  textContent: $('text-content'), strokeChar: $('stroke-char'),
+  strokePy: $('stroke-py'), strokeMean: $('stroke-mean'),
+  strokeCanvas: $('stroke-canvas'), strokeGrid: $('stroke-grid'),
+  strokeGhost: $('stroke-ghost'), allGrid: $('all-grid'),
+  searchAll: $('search-all'), audioBtn: $('audio-btn')
+};
+
+function init() {
+  buildLessonBar(); buildVocab(); buildTexts(); buildAll150();
+  setupStroke(); setupModeButtons(); setupTabs();
+  setupNavigation(); setupSearch(); setupQuiz(); setupCardClick();
+  setupAudio(); startBackground(); updateCard(); updateProgress(); selectLesson(0);
+}
+
+// ── AUDIO ──
+function setupAudio() {
+  els.audioBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    document.body.click();
+    playAudio();
+  });
+  document.addEventListener('touchstart', () => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const dummy = new SpeechSynthesisUtterance(' ');
+      dummy.lang = 'zh-CN';
+      window.speechSynthesis.speak(dummy);
+      setTimeout(() => window.speechSynthesis.cancel(), 100);
+    }
+  }, { once: true });
+}
+
+function playAudio() {
+  const L = LESSONS[state.lesson];
+  const w = L.words[state.card];
+
+  els.audioBtn.classList.add('playing');
+  setTimeout(() => els.audioBtn.classList.remove('playing'), 1500);
+
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(w.ch);
+    utterance.lang = 'zh-CN';
+    utterance.rate = 0.75;
+    utterance.pitch = 1;
+
+    const voices = window.speechSynthesis.getVoices();
+    const zhVoice = voices.find(v => v.lang.startsWith('zh'));
+    if (zhVoice) utterance.voice = zhVoice;
+
+    utterance.onend = () => els.audioBtn.classList.remove('playing');
+    utterance.onerror = () => {
+      els.audioBtn.classList.remove('playing');
+      const fb = new SpeechSynthesisUtterance(w.ch);
+      fb.lang = 'zh-CN';
+      fb.rate = 0.75;
+      window.speechSynthesis.speak(fb);
+    };
+    window.speechSynthesis.speak(utterance);
+  } else {
+    alert('🔊 Seu navegador não suporta áudio.');
+    els.audioBtn.classList.remove('playing');
+  }
+}
+
+if ('speechSynthesis' in window) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+}
+
+// ── RESTO DA LÓGICA ──
+function buildLessonBar() {
+  els.lessonBar.innerHTML = '';
+  LESSONS.forEach((l, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'lm-btn' + (i === 0 ? ' active' : '');
+    btn.dataset.idx = i;
+    btn.textContent = `L${l.num}`;
+    btn.addEventListener('click', () => selectLesson(i));
+    els.lessonBar.appendChild(btn);
+  });
+}
+
+function selectLesson(idx) {
+  state.lesson = idx;
+  state.card = 0;
+  state.flipped = false;
+  els.flashcard.classList.remove('flipped');
+  $$('.lm-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  updateCard();
+  buildVocab();
+  buildTexts();
+  updateProgress();
+}
+
+function updateCard() {
+  const L = LESSONS[state.lesson];
+  const w = L.words[state.card];
+  els.ctag.textContent = `L${L.num}`;
+  els.cchar.textContent = w.ch;
+  els.cpy.textContent = w.py;
+  els.cmean.textContent = w.pt;
+  els.cpyb.textContent = w.py;
+  els.ctr.textContent = `${state.card + 1}/${L.words.length}`;
+  const len = w.ch.length;
+  els.cchar.className = 'c-char';
+  if (len === 2) els.cchar.classList.add('l2');
+  else if (len === 3) els.cchar.classList.add('l3');
+  else if (len === 4) els.cchar.classList.add('l4');
+  else if (len >= 5) els.cchar.classList.add('l5');
+  $$('.vocab-item').forEach((el, i) => el.classList.toggle('active', i === state.card));
+  updateStrokeChar(w);
+}
+
+function updateProgress() {
+  const total = LESSONS.reduce((s, l) => s + l.words.length, 0);
+  const done = LESSONS.slice(0, state.lesson).reduce((s, l) => s + l.words.length, 0) + state.card;
+  els.progress.textContent = Math.round((done / total) * 100) + '%';
+}
+
+function flipCard() {
+  if (state.mode === 'quiz') return;
+  state.flipped = !state.flipped;
+  els.flashcard.classList.toggle('flipped', state.flipped);
+}
+
+function nextCard() {
+  const L = LESSONS[state.lesson];
+  state.card = (state.card + 1) % L.words.length;
+  state.flipped = false;
+  els.flashcard.classList.remove('flipped');
+  updateCard();
+  updateProgress();
+}
+
+function prevCard() {
+  const L = LESSONS[state.lesson];
+  state.card = (state.card - 1 + L.words.length) % L.words.length;
+  state.flipped = false;
+  els.flashcard.classList.remove('flipped');
+  updateCard();
+  updateProgress();
+}
+
+function buildVocab(filter = '') {
+  const L = LESSONS[state.lesson];
+  const words = filter ? L.words.filter(w => w.ch.includes(filter) || w.py.includes(filter) || w.pt.includes(filter) || (w.en && w.en.toLowerCase().includes(filter.toLowerCase()))) : L.words;
+  els.lessonInfo.innerHTML = `<div class="lesson-title">第${L.num}课 · ${L.zh}</div><div class="lesson-sub">${L.pt} · ${L.words.length} palavras</div>`;
+  els.vocabList.innerHTML = '';
+  words.forEach((w, i) => {
+    const div = document.createElement('div');
+    div.className = 'vocab-item' + (i === state.card ? ' active' : '');
+    div.setAttribute('data-en', w.en || '');
+    div.innerHTML = `<span class="v-num">${i+1}</span><span class="v-char">${w.ch}</span><span class="v-py">${w.py}</span><span class="v-pt">${w.pt}</span>`;
+    div.addEventListener('click', () => { state.card = words.indexOf(w); state.flipped = false; els.flashcard.classList.remove('flipped'); updateCard(); updateProgress(); });
+    els.vocabList.appendChild(div);
+  });
+}
+
+function buildTexts() {
+  const L = LESSONS[state.lesson];
+  let html = `<div class="lesson-title">第${L.num}课 · Textos</div><div class="lesson-sub">${L.zh}</div>`;
+  L.texts.forEach(t => {
+    html += `<div class="dialog-block"><div class="dialog-title">${t.title}</div>`;
+    t.lines.forEach(ln => { html += `<div class="dialog-line"><div class="dlg-sp">${ln.sp}</div><div class="dlg-zh">${ln.zh}</div><div class="dlg-py">${ln.py}</div><div class="dlg-pt">${ln.pt}</div></div>`; });
+    html += `</div>`;
+  });
+  els.textContent.innerHTML = html;
+}
+
+function buildAll150(filter = '') {
+  const list = filter ? ALL_150.filter(w => w.ch.includes(filter) || w.py.includes(filter) || w.pt.includes(filter) || (w.en && w.en.toLowerCase().includes(filter.toLowerCase()))) : ALL_150;
+  els.allGrid.innerHTML = '';
+  list.forEach(w => {
+    const div = document.createElement('div');
+    div.className = 'word-card';
+    div.setAttribute('data-en', w.en || '');
+    div.innerHTML = `<span class="wc-char">${w.ch}</span><span class="wc-py">${w.py}</span><span class="wc-pt">${w.pt}</span>`;
+    div.addEventListener('click', () => {
+      for (let i = 0; i < LESSONS.length; i++) {
+        const idx = LESSONS[i].words.findIndex(ww => ww.ch === w.ch);
+        if (idx !== -1) { selectLesson(i); state.card = idx; updateCard(); updateProgress(); switchTab('vocab'); break; }
+      }
+    });
+    els.allGrid.appendChild(div);
+  });
+}
+
+let strokeDrawing = false;
+function setupStroke() {
+  const canvas = els.strokeCanvas;
+  const ctx = canvas.getContext('2d');
+  const grid = els.strokeGrid.getContext('2d');
+  function drawGrid() {
+    grid.clearRect(0, 0, 220, 220);
+    grid.strokeStyle = 'rgba(200,16,46,0.08)';
+    grid.lineWidth = 1;
+    grid.strokeRect(0, 0, 220, 220);
+    grid.setLineDash([4, 4]);
+    grid.beginPath(); grid.moveTo(110, 0); grid.lineTo(110, 220); grid.stroke();
+    grid.beginPath(); grid.moveTo(0, 110); grid.lineTo(220, 110); grid.stroke();
+    grid.setLineDash([]);
+  }
+  drawGrid();
+  function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches ? e.touches[0] : e;
+    return { x: (touch.clientX - rect.left) * (220 / rect.width), y: (touch.clientY - rect.top) * (220 / rect.height) };
+  }
+  function startDraw(e) { e.preventDefault(); strokeDrawing = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+  function draw(e) { e.preventDefault(); if (!strokeDrawing) return; const p = getPos(e); ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#C8102E'; ctx.shadowColor = 'rgba(200,16,46,0.3)'; ctx.shadowBlur = 4; ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.shadowBlur = 0; }
+  function endDraw(e) { e.preventDefault(); strokeDrawing = false; ctx.shadowBlur = 0; }
+  canvas.addEventListener('mousedown', startDraw);
+  canvas.addEventListener('mousemove', draw);
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+  canvas.addEventListener('touchstart', startDraw, { passive: false });
+  canvas.addEventListener('touchmove', draw, { passive: false });
+  canvas.addEventListener('touchend', endDraw, { passive: false });
+  $('stroke-clear').addEventListener('click', () => { ctx.clearRect(0, 0, 220, 220); drawGrid(); });
+  $('stroke-prev').addEventListener('click', () => {
+    const L = LESSONS[state.lesson];
+    state.strokeIdx = (state.strokeIdx - 1 + L.words.length) % L.words.length;
+    updateStrokeChar(L.words[state.strokeIdx]);
+    ctx.clearRect(0, 0, 220, 220); drawGrid();
+  });
+  $('stroke-next').addEventListener('click', () => {
+    const L = LESSONS[state.lesson];
+    state.strokeIdx = (state.strokeIdx + 1) % L.words.length;
+    updateStrokeChar(L.words[state.strokeIdx]);
+    ctx.clearRect(0, 0, 220, 220); drawGrid();
+  });
+}
+
+function updateStrokeChar(w) {
+  els.strokeChar.textContent = w.ch;
+  els.strokePy.textContent = w.py;
+  els.strokeMean.textContent = w.pt;
+  const len = w.ch.length;
+  let size = 88;
+  if (len === 2) size = 72;
+  else if (len === 3) size = 52;
+  else if (len === 4) size = 38;
+  else if (len >= 5) size = 28;
+  els.strokeGhost.style.fontSize = size + 'px';
+  els.strokeGhost.textContent = w.ch;
+  els.strokeCanvas.getContext('2d').clearRect(0, 0, 220, 220);
+}
+
+function setupQuiz() {
+  els.qnext.addEventListener('click', nextQuizQuestion);
+}
+function startQuiz() {
+  quiz.answered = false;
+  quiz.total++;
+  const L = LESSONS[state.lesson];
+  const idx = Math.floor(Math.random() * L.words.length);
+  const word = L.words[idx];
+  state.card = idx;
+  els.qchar.textContent = word.ch;
+  els.qpy.textContent = word.py;
+  const options = [word];
+  const pool = ALL_150.filter(w => w.ch !== word.ch);
+  while (options.length < 4) {
+    const r = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    if (r) options.push(r);
+  }
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  quiz.correctIdx = options.indexOf(word);
+  els.qopts.innerHTML = '';
+  options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-option';
+    btn.textContent = opt.pt;
+    btn.setAttribute('data-en', opt.en || '');
+    btn.addEventListener('click', () => answerQuiz(i));
+    els.qopts.appendChild(btn);
+  });
+  els.qnext.classList.remove('visible');
+  updateQuizScore();
+}
+function answerQuiz(chosen) {
+  if (quiz.answered) return;
+  quiz.answered = true;
+  const btns = els.qopts.querySelectorAll('.q-option');
+  if (chosen === quiz.correctIdx) { btns[chosen].classList.add('correct'); quiz.score++; }
+  else { btns[chosen].classList.add('wrong'); btns[quiz.correctIdx].classList.add('correct'); }
+  updateQuizScore();
+  els.qnext.classList.add('visible');
+}
+function nextQuizQuestion() { startQuiz(); }
+function updateQuizScore() {
+  const pct = quiz.total > 0 ? Math.round((quiz.score / quiz.total) * 100) : 0;
+  els.qscore.textContent = `${pct}% · ${quiz.score}/${quiz.total}`;
+}
+
+function setupNavigation() {
+  $('prev-btn').addEventListener('click', prevCard);
+  $('next-btn').addEventListener('click', nextCard);
+}
+function setupCardClick() { els.flashcard.addEventListener('click', flipCard); }
+function setupSearch() {
+  els.searchVocab.addEventListener('input', e => buildVocab(e.target.value));
+  els.searchAll.addEventListener('input', e => buildAll150(e.target.value));
+}
+
+function setupTabs() {
+  $$('.tab').forEach(tab => tab.addEventListener('click', () => { const tabId = tab.dataset.tab; switchTab(tabId); }));
+}
+function switchTab(id) {
+  state.tab = id;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  $$('.panel-section').forEach(s => s.classList.remove('active'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.classList.add('active');
+  if (id === 'stroke') els.strokeIndicator.style.display = 'block';
+  else els.strokeIndicator.style.display = 'none';
+}
+
+function setupModeButtons() {
+  $$('.mode-btn').forEach(btn => btn.addEventListener('click', () => { const mode = btn.dataset.mode; setMode(mode); }));
+}
+function setMode(mode) {
+  state.mode = mode;
+  $$('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const isCards = mode === 'cards';
+  const isQuiz = mode === 'quiz';
+  const isStroke = mode === 'stroke';
+  els.cardWrap.style.display = isCards ? '' : 'none';
+  els.quizZone.classList.toggle('visible', isQuiz);
+  els.strokeIndicator.style.display = isStroke ? 'block' : 'none';
+  els.counter.style.display = isCards ? '' : 'none';
+  const nav = document.getElementById('card-nav');
+  if (nav) nav.style.display = isCards ? '' : 'none';
+  if (isQuiz) startQuiz();
+  if (isStroke) {
+    const L = LESSONS[state.lesson];
+    updateStrokeChar(L.words[state.strokeIdx]);
+    switchTab('stroke');
+  }
+  if (isCards) switchTab('vocab');
+}
+
+function startBackground() {
+  const canvas = $('bg-c');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  const chars = '中文学习汉语水平考试读写听说'.split('');
+  const particles = [];
+  for (let i = 0; i < 30; i++) {
+    particles.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vy: -(0.1 + Math.random() * 0.25),
+      vx: (Math.random() - 0.5) * 0.1,
+      size: 12 + Math.random() * 16,
+      char: chars[Math.floor(Math.random() * chars.length)],
+      alpha: 0.02 + Math.random() * 0.05
+    });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.y += p.vy; p.x += p.vx;
+      if (p.y < -30) { p.y = canvas.height + 30; p.x = Math.random() * canvas.width; }
+      if (p.x < -30) p.x = canvas.width + 30;
+      if (p.x > canvas.width + 30) p.x = -30;
+      ctx.save();
+      ctx.globalAlpha = p.alpha;
+      ctx.font = `${p.size}px "Noto Serif SC", serif`;
+      ctx.fillStyle = '#C8102E';
+      ctx.fillText(p.char, p.x, p.y);
+      ctx.restore();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') nextCard();
+  if (e.key === 'ArrowLeft') prevCard();
+  if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  if (e.key === 'ArrowUp') selectLesson(Math.max(0, state.lesson - 1));
+  if (e.key === 'ArrowDown') selectLesson(Math.min(LESSONS.length - 1, state.lesson + 1));
+  if (e.key === '1') setMode('cards');
+  if (e.key === '2') setMode('quiz');
+  if (e.key === '3') setMode('stroke');
+});
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
